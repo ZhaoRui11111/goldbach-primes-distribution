@@ -1,10 +1,12 @@
 # 算术级数中哥德巴赫素数分布的均方估计
 
-[英文论文](paper/main.pdf) · [Lean 定理 1](lean/Goldbach/SingleInterval.lean#L54) · [推论 1](lean/Goldbach/SingleInterval.lean#L71) · [公式索引](docs/theorem-map.md) · [复验记录](verification/RESULTS.md) · [English](README.md)
+[英文论文](paper/main.pdf) · [在线证明导航](https://zhaorui11111.github.io/goldbach-primes-distribution/) · [Lean 复验](#复验) · [下载附件](https://github.com/ZhaoRui11111/goldbach-primes-distribution/releases/tag/v1.0.0-rc.3) · [English](README.md)
 
 **赵瑞（Rui Zhao）** · 独立研究者
 
 预印本第五版 · Lean 形式化证明 1.0.0-rc.3
+
+[Lean 定理 1](lean/Goldbach/SingleInterval.lean#L54) · [推论 1](lean/Goldbach/SingleInterval.lean#L71) · [公式索引](docs/theorem-map.md) · [复验记录](verification/RESULTS.md) · [Ubuntu 构建](https://github.com/ZhaoRui11111/goldbach-primes-distribution/actions/runs/50649161454)
 
 给定偶数 $N$，若 $p$ 和 $N-p$ 都是素数，就称 $p$ 为关于 $N$ 的**哥德巴赫素数**。项目早期称它为“双素数”。这里固定的是两个素数的和，孪生素数问题固定的是差。
 
@@ -71,7 +73,7 @@ Windows 可将 `python3` 换成 `python`。两版共用命名空间，在 `lean/
 
 ## 审阅状态
 
-本稿尚未经过外部同行评审。OpenAI Codex 参与了论证、Lean 形式化、有限验算和论文写作。审阅意见请注明版本、公式或 Lean 声明。
+本稿尚未经过外部同行评审。OpenAI Codex 参与了论证、Lean 形式化、有限验算和论文写作。[提交审阅意见](https://github.com/ZhaoRui11111/goldbach-primes-distribution/issues/new/choose)时请注明版本、公式或 Lean 声明。
 
 **引用格式**　Rui Zhao. *A mean-square estimate for Goldbach primes in arithmetic progressions*. Preprint, revision 5, 2026. [BibTeX](CITATION.bib) · [CFF](CITATION.cff)
 

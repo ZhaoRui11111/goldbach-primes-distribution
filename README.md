@@ -1,10 +1,12 @@
 # A mean-square estimate for Goldbach primes in arithmetic progressions
 
-[Paper](paper/main.pdf) · [Theorem 1 in Lean](lean/Goldbach/SingleInterval.lean#L54) · [Corollary 1](lean/Goldbach/SingleInterval.lean#L71) · [Proof guide](docs/proof-guide.md) · [Verification](verification/RESULTS.md) · [中文](README.zh-CN.md)
+[Paper (PDF)](paper/main.pdf) · [Explore the proof](https://zhaorui11111.github.io/goldbach-primes-distribution/) · [Verify with Lean](verification/README.md) · [Downloads](https://github.com/ZhaoRui11111/goldbach-primes-distribution/releases/tag/v1.0.0-rc.3) · [中文](README.zh-CN.md)
 
 **Rui Zhao** · Independent Researcher
 
 Preprint, revision 5 · Lean formalisation 1.0.0-rc.3
+
+[Theorem 1 in Lean](lean/Goldbach/SingleInterval.lean#L54) · [Corollary 1](lean/Goldbach/SingleInterval.lean#L71) · [Proof guide](docs/proof-guide.md) · [Verification record](verification/RESULTS.md) · [Ubuntu build](https://github.com/ZhaoRui11111/goldbach-primes-distribution/actions/runs/50649161454)
 
 A *Goldbach prime* for an even integer $N$ is a prime $p$ such that $N-p$ is prime. We prove a mean-square estimate for their distribution in arithmetic progressions for every fixed $0<\vartheta<1/2$. The residue class and the interval may both be chosen **after $N$ and $q$ are known**. For instance, a sieve may prescribe $p\equiv N-h\pmod q$ for a fixed shift $h$ whenever that class is admissible.
 
@@ -71,7 +73,7 @@ On Windows use `python` in place of `python3`. The two editions share a namespac
 
 ## Status and attribution
 
-This preprint has not undergone external peer review. OpenAI Codex assisted with developing the argument, formalising it, testing the estimates and preparing the paper. For corrections, please include the version and the relevant equation or Lean declaration.
+This preprint has not undergone external peer review. OpenAI Codex assisted with developing the argument, formalising it, testing the estimates and preparing the paper. For [questions and corrections](https://github.com/ZhaoRui11111/goldbach-primes-distribution/issues/new/choose), please include the version and the relevant equation or Lean declaration.
 
 **Citation.** Rui Zhao. *A mean-square estimate for Goldbach primes in arithmetic progressions*. Preprint, revision 5, 2026. [BibTeX](CITATION.bib) · [CFF](CITATION.cff)
 

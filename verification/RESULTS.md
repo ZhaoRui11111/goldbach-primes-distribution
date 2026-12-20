@@ -16,7 +16,13 @@ The full edition contains the [one-interval statements](../lean/Goldbach/SingleI
 | Navigation | Fresh dependency tables matched the [reader](../docs/index.html) and [equation index](../docs/theorem-map.md). Each reading route was checked against both main proofs. |
 | Finite checks | 16,000 rational identities, 77,284 ordered pairs of reduced fractions, and the exponent calculations passed. |
 
-The Lean source files are unchanged from the preceding review copy. We ran `lake build`, rechecked the expanded statements and generated fresh exports for both editions using the pinned local dependency trees and existing build caches. The build used no network fetches. Lake reported module-system notices and warnings from upstream libraries. Both project targets set `-DwarningAsError=true` for Lean diagnostics. A fresh network installation and the hosted Linux workflow were not tested.
+The Lean source files are unchanged from the preceding review copy. We ran `lake build`, rechecked the expanded statements and generated fresh exports for both editions using the pinned local dependency trees and existing build caches. The build used no network fetches. Lake reported module-system notices and warnings from upstream libraries. Both project targets set `-DwarningAsError=true` for Lean diagnostics. This describes the local Windows run recorded in the tagged source archive.
+
+## Independent Ubuntu build
+
+On 21 December 2026 (UTC+8), [GitHub Actions run 50649161454](https://github.com/ZhaoRui11111/goldbach-primes-distribution/actions/runs/50649161454) checked out the [frozen release commit](https://github.com/ZhaoRui11111/goldbach-primes-distribution/commit/ae22b888e7a6a6426b31538f6bcdd1b209a8788f) on a fresh Ubuntu 24.04 x86-64 runner. The first attempt had exhausted the runner's disk during setup. The [updated workflow](../.github/workflows/verify.yml) freed space occupied by unused SDKs before fetching the locked dependencies and the Mathlib cache. The release tag did not move.
+
+Both editions built with Lean 4.36.0. The ten dependency revisions, eight printed signatures, axiom audits, dependency graphs and finite checks passed. Both exports passed both kernel checks. Their SHA-256 digests matched the Windows values below. The tracked source inventory matched before and after the run. The PDF and browser checks were performed locally.
 
 The dependency chain of `improved_distribution` contains 1,294 explicit theorems and lemmas in the full edition and 1,290 in the reading edition. The audit also covers statements outside that chain, including the one-interval consequences. The counts overlap between editions.
 
