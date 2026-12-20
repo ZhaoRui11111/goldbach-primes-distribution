@@ -1,6 +1,11 @@
 name: Check source snapshot, Lean proofs and equation links
 on:
   workflow_dispatch:
+    inputs:
+      frozen_rc3:
+        description: "Verify the exact v1.0.0-rc.3 source commit"
+        type: boolean
+        default: false
   pull_request:
 permissions:
   contents: read
@@ -9,14 +14,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
-      LEAN_NUM_THREADS: "3"
+      LEAN_NUM_THREADS: "2"
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.frozen_rc3 && 'ae22b888e7a6a6426b31538f6bcdd1b209a8788f' || github.sha }}
+      - name: Reserve disk space for Lean and Mathlib on the hosted Ubuntu VM
+        if: runner.environment == 'github-hosted' && runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          df -h .
+          # The hosted VM is discarded after this job. These preinstalled SDKs
+          # are unrelated to Lean and compete with the Mathlib cache and exports.
+          sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
       - name: Compare tracked files with the source inventory
         run: |
+          git log -1 --format='Checking %H (%T)'
           python3 verification/snapshot.py --check --git
           python3 verification/verify.py --inventory
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
@@ -28,6 +46,8 @@ jobs:
           lint: "false"
           use-github-cache: "false"
           use-mathlib-cache: "true"
+      - name: Report free space before building
+        run: df -h .
       - name: Rebuild proofs, audit declarations and check both sets of equation links
         if: github.event_name == 'pull_request'
         run: python3 verification/verify.py --graphs
