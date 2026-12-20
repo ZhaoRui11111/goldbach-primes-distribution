@@ -1,0 +1,36 @@
+# Paper and Lean
+
+[Manuscript](../paper/main.pdf) · [Guide](proof-guide.md) · [All eight signatures](../verification/TARGETS.md) · [Replay instructions](../verification/README.md)
+
+## The first page
+
+Start with the [discrepancy over single intervals](../lean/Goldbach/SingleInterval.lean#L14). The denominator is the cardinality of the admissible residues. [RowSemantics](../lean/Goldbach/RowSemantics.lean#L12) proves the Euler factor formula. [paperD_eq](../lean/Goldbach/SingleInterval.lean#L35) identifies the supremum with the explicit maximum over residues in the two-interval formulation. The weighted sum over moduli occurs **inside** the square and the normalisation is $1/X$.
+
+| Full export target | Statement |
+|---|---|
+| [single_main](../lean/Goldbach/SingleInterval.lean#L54) | Theorem 1 with the single interval on page 1 |
+| [single_exceptional](../lean/Goldbach/SingleInterval.lean#L71) | Corollary 1 for the same sum |
+| [improved_distribution](../lean/Goldbach/DistributionTheorem.lean#L33) | Main estimate with simultaneous bounds for two intervals |
+| [intervals_iff](../lean/Goldbach/Target.lean#L66) | Equivalence of the interval restrictions when $N\le 2X$ |
+| [manuscript_iff](../lean/Goldbach/Manuscript.lean#L29) | Equivalence of the simultaneous bound and the norm |
+| [manuscript_one](../lean/Goldbach/Manuscript.lean#L50) | Two-interval form of equation (1) |
+| [exceptional_rows](../lean/Goldbach/ExceptionalRows.lean#L41) | Two-interval form of Corollary 1 |
+| [base_distribution](../lean/Goldbach/DistributionTheorem.lean#L38) | Specialisation to $3/7$ |
+
+The reading export targets only [improved_distribution](../lean/Reading/G29Distribution.lean). Both editions use the namespace `GoldbachReview`. Import one edition at a time. See the [expanded statements](../lean/Expanded.lean) for the quantifier order.
+
+## How the selection argument translates
+
+The paper retains the loss in $X^{o(1)}$ in (17) and (23). Lean uses the smaller exponent $\rho=(\nu+\vartheta)/2$ in [saving](../lean/Goldbach/Exponents.lean#L19). This leaves the margin $\rho-\vartheta>0$ needed in Section 9. With $\varepsilon=(\nu-\vartheta)/4$, the product of $X^{-\rho+\varepsilon}$ and the nonzero frequency cost $X^{\vartheta+o(1)}$ still tends to zero by a power of $X$.
+
+The energy test (19) enters [improvedSplit](../lean/Goldbach/Selection.lean#L87), which proves an alternative for each layer. The predicate [qualifies](../lean/Goldbach/FractionPower.lean#L28) tests the cost in (18). Layers which fail that test admit the saving in [BoxOutcome.remainder](../lean/Goldbach/SelectionTransfer.lean#L76). If both estimates hold, the two arguments may assign the same layer to different sums. [improvedSelection](../lean/Goldbach/BoxSelection.lean#L106) supplies parameters for the given level. It does not assert every intermediate estimate in the paper with an identical value of $\nu$.
+
+## Equation index
+
+“Statement” identifies the result itself. “Equivalent” identifies another formulation, possibly with explicit constants. “Sufficient bound” marks the estimate actually needed for the final theorem. “Ingredient” identifies a step in the argument. The full column includes auxiliary statements. Every reading link leads to a declaration in the dependency chain of `improved_distribution`.
+
+| Paper | Role | Full edition | Reading edition | Reading notes |
+|---|---|---|---|---|
+__TABLE__
+
+The proofs of the eight targets do not certify the literature comparison, claims of priority or the separate $16/37$ calculation of Section 7.2. The $3/7$ special case is deduced directly from the main theorem.

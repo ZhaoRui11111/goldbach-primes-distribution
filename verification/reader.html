@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="author" content="Rui Zhao">
+<meta name="description" content="Proof guide for the preprint by Rui Zhao, revision 5. Lean 4.36.0, version 1.0.0-rc.3.">
+<!-- Copyright 2026 Rui Zhao. SPDX-License-Identifier: Apache-2.0 for the reader.
+     See the software licence and third-party notices in the accompanying source. -->
+<title>Goldbach primes · Lean proof guide</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152e42;--soft:#586975;--line:#d9deda;--paper:#f7f7f3;--teal:#00645a;--pale:#e3f2eb;--clay:#99512f;--mono:Consolas,"SFMono-Regular","DejaVu Sans Mono",monospace}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,p,pre{margin:0}
+h1{font:500 25px/1.2 Georgia,serif;letter-spacing:-.5px}
+button,select,input{font:inherit;color:inherit}
+button,select,a{cursor:pointer}
+input,select,.button{border-radius:6px;border:1px solid #c8d1ce;background:white;padding:8px 10px;font-size:14px}
+button{background:none;border:0}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #bd681e;outline-offset:1px}
+header{background:#112e42;color:white;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:21px 3.3vw}
+.brand,.tools,.links,.row,.twin,.chips,.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{gap:16px;flex-wrap:nowrap}
+.mark{font:normal 34px/44px Georgia,serif;width:45px;flex-shrink:0;border:1px solid #81b4ae;border-radius:50%;text-align:center;color:#c8ebe3}
+.eyebrow,h3{font:650 11px/1.4 system-ui,sans-serif;letter-spacing:1.3px;text-transform:uppercase}
+.eyebrow{color:#b3d7d3;margin-bottom:4px}
+.tools .button,.tools select{background:#1e4357;color:white;border-color:#638493}
+.tools .button:hover{background:#295a6f}
+.links{padding:0 3.3vw;gap:23px;background:white;border-bottom:1px solid var(--line);font-size:14px;overflow:auto;white-space:nowrap;flex-wrap:nowrap}
+.links a{color:#3c5360;padding:13px 0 11px;border-bottom:3px solid transparent}
+.links a.on{color:var(--teal);border-color:var(--teal);font-weight:600}
+.shell{max-width:1730px;margin:auto;display:grid;grid-template-columns: minmax(228px,21%) minmax(0,1fr) minmax(214px,19%);gap:24px;padding:28px 3.3vw 38px;align-items:start}
+aside{position:sticky;top:12px;max-height:calc(100vh - 36px);display:flex;flex-direction:column;min-width:0}
+h3{color:var(--soft);margin:0 0 11px}
+input,#module{width:100%;min-width:0;display:block;margin-bottom:8px}
+input{padding:10px 11px}
+#n{font-size:12px;color:var(--soft);padding:3px 1px 10px}
+#hits,#equations{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bdc9c5 transparent;min-height:0;padding-right:4px}
+#hits a,#equations a{display:block;border-bottom:1px solid var(--line);color:var(--ink);font-size:13px;line-height:1.4;padding:9px 8px;overflow-wrap:anywhere}
+#hits a{font-family:var(--mono)}
+#hits a small{display:block;font:12px system-ui;margin-top:4px;color:var(--soft)}
+#hits a.on,#equations a.on{background:var(--pale);color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+#hits a:hover,#equations a:hover{background:#e9eeec;text-decoration:none}
+#equations a{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:baseline;gap:4px}
+#equations span{font:13px var(--mono);color:var(--clay)}
+article{background:white;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.top{padding:22px 24px}
+.row{justify-content:space-between}
+.meta{font-size:12px;color:var(--soft)}
+.tag{padding:4px 9px;border-radius:4px;background:var(--pale);color:var(--teal);font-size:12px;font-weight:600}
+h2{margin:13px 0 6px;font:600 clamp(19px,2vw,30px)/1.32 var(--mono);overflow-wrap:anywhere;letter-spacing:-.7px}
+#path{font:13px/1.6 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+#desc{margin-top:17px;font-size:15px}
+#topic{font-weight:600;color:var(--clay);margin-bottom:4px}
+#related{margin-top:10px}#contexts:empty,#related:empty{display:none}#contexts a.on{background:var(--teal);color:white}#reach{overflow-wrap:anywhere}#desc p{line-height:1.6}
+#other{font-size:13px}
+.codebar{background:#eef2f1;padding:9px 18px;border-block:1px solid var(--line);font:12px var(--mono)}
+.codebar button{font:13px system-ui;color:var(--teal);font-weight:600}
+pre{max-height:55vh;overflow:auto;color:#1c3645;font:13px/1.75 var(--mono);background:#fbfcfb;padding:14px 8px 17px 0;tab-size:2}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+pre span{display:block;min-height:1.75em;padding-left:4.5em;position:relative}
+pre span::before{content:attr(data-ln);text-align:right;color:#71818b;font-size:11px;position:absolute;left:.4em;width:3.8em;user-select:none}
+pre .definition{color:#00645a;background:#eaf6ee;font-weight:650}
+pre .comment{color:#626d6b}
+.edges{padding:18px 23px 4px;border-top:1px solid var(--line)}
+.chips{gap:6px;margin:0 0 17px}
+.chips a{background:#f1f5f4;color:#135952;border:1px solid #dce8e3;padding:4px 8px;border-radius:4px;font:12px/1.5 var(--mono);overflow-wrap:anywhere;max-width:100%}
+.chips small,.muted{font-size:13px;color:var(--soft)}
+.note{margin:16px 1px;color:#4b5f6c;font-size:13px}
+#equations{border-top:1px solid #bcc8c4}
+#mobile{display:none}
+@media(max-width:1160px){.shell{grid-template-columns:232px minmax(0,1fr);gap:18px}.shell>aside:last-child{display:none}#mobile{display:block;width:100%;margin-bottom:12px}h1{font-size:22px}}
+@media(max-width:730px){header{align-items:flex-start;flex-direction:column;gap:12px;padding:17px}.mark{display:none}.links{padding:5px 16px;gap:0 14px;flex-wrap:wrap}.links a{font-size:13px;padding:5px 0 2px}h1{font-size:21px}.tools{width:100%;justify-content:space-between;gap:8px}.tools select{max-width:calc(100% - 80px)}.shell{display:block;padding:16px 12px}.shell>aside:first-child{position:static;max-height:none;margin:0 0 14px}#hits{max-height:130px}#hits a{padding:6px}#hits a small{display:inline;margin-left:6px}.top{padding:16px}.edges{padding:17px 15px 1px}pre{font-size:12px}h2{font-size:21px}main{scroll-margin-top:8px}}
+footer{border-top:1px solid var(--line);padding:15px max(17px,3.3vw) 25px;color:var(--soft);font-size:13px}
+footer summary{cursor:pointer}
+footer pre{font-size:12px;line-height:1.55;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><div class="mark" aria-hidden="true">Σ</div><div><div id="strap" class="eyebrow"></div><h1 id="title"></h1></div></div>
+<div class="tools"><select id="edition" aria-label="Edition"></select><button id="lang" class="button"></button></div>
+</header>
+<nav class="links" id="links" aria-label="Key results"></nav>
+<div class="shell">
+<aside><h3 id="explore"></h3><input type="search" id="find" autocomplete="off"><select id="module"></select><div id="n" role="status"></div><div id="hits"></div></aside>
+<main id="content">
+<select id="mobile"></select>
+<article>
+<div class="top">
+<div class="row"><div class="meta"><span id="kind" class="tag"></span><span id="reach"></span></div><a id="other"></a></div>
+<h2 id="name" dir="ltr"></h2><div id="path"></div>
+<div id="desc"><div id="contexts" class="chips"></div><div id="topic"></div><p id="about"></p><div class="chips" id="related"></div></div>
+</div>
+<div class="row codebar"><span id="source"></span><div class="twin"><button id="wrap"></button><button id="copy"></button></div></div>
+<pre id="code" tabindex="0"></pre>
+<div class="edges"><h3 id="needs"></h3><div class="chips" id="deps"></div><h3 id="consumers"></h3><div class="chips" id="users"></div></div>
+</article>
+<p class="note" id="scope"></p><p class="note" id="notice"></p>
+</main>
+<aside><h3 id="eqtitle"></h3><div id="equations"></div></aside>
+</div>
+<footer>
+<details id="rights"><summary id="credit">Rui Zhao · Apache 2.0</summary>
+<pre id="licence" tabindex="0">__LICENCE__</pre></details>
+</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const db=JSON.parse($("data").textContent);
+const dirs=["full","reading"], first={full:"single_main",reading:"improved_distribution"};
+const routes=[["Theorem 1","定理 1","single_main"],["Corollary 1","推论 1","single_exceptional"],["Discrepancy","偏差定义","paperDeviations"],["Two intervals","双区间主定理","improved_distribution"],["Major arcs","主弧","mainArcRows"],["Minor arcs","小弧","minor_unconditional"],["Joint energy","联合能量","jointPolynomial"],["Interval recovery","区间恢复","fejer_window"]];
+const names={},reverse={},search={},refs={};
+for(const v of dirs){
+ names[v]=Object.keys(db[v]).sort();
+ reverse[v]=new Map(names[v].map(n=>[n,[]]));
+ refs[v]=new Map(names[v].map(n=>[n,[]]));
+ db.eqs.forEach((eq,i)=>eq[v].forEach(k=>refs[v].get(k).push(i)));
+ search[v]=new Map();
+ for(const key of names[v]){
+   const d=db[v][key];
+   for(const dep of d.deps)reverse[v].get(dep).push(key);
+   const topics=refs[v].get(key).flatMap(i=>db.eqs[i].title);
+   search[v].set(key,[key,d.file,...(db.titles[d.file]||[]),...topics,d.code].join(" ").toLowerCase());
+ }
+}
+let mode="full",key=first.full,zh=false,visible=[],previous="",wrapped=innerWidth<730,pick=-1;
+const T=(a,b)=>zh?b:a;
+const put=(id,s)=>$(id).textContent=s;
+const route=(v,k,i=-1)=>"#"+v+"/"+encodeURIComponent(k)+(i>=0?"/"+(i+1):"");
+function link(text,k,v=mode,i=-1,active=k===key){
+ if(!Object.hasOwn(db[v],k))v="full";
+ const a=document.createElement("a");
+ a.textContent=text;
+ a.href=route(v,k,i);
+ if(active){a.className="on";a.setAttribute("aria-current","true")}
+ if(v!==mode)a.title=T("Open in the full edition","在完整版中打开");
+ return a;
+}
+const chapter=f=>db.titles[f]?f.slice(1,3)+" · "+db.titles[f][+zh]:f;
+const choices=(id,items,val)=>{const node=$(id);node.replaceChildren(...items.map(([k,s])=>new Option(s,k)));node.value=val};
+function filters(){
+ const q=$("find").value.trim().toLowerCase().replace(/^goldbachreview\./,"");
+ const group=$("module").value;
+ const number=q.match(/^(?:eq(?:uation)?\.?|公式|#)\s*\(?(\d+)\)?$/);
+ const eq=number?Number(number[1])-1:-1;
+ if(number){
+  visible=(db.eqs[eq]?.[mode]||[]).filter(k=>!group||db[mode][k].file===group);
+ }else{
+  visible=names[mode].filter(k=>(!group||group===db[mode][k].file)&&(!q||search[mode].get(k).includes(q)));
+  if(q){
+    const rank=k=>k.toLowerCase()===q?0:k.toLowerCase().startsWith(q)?1:k.toLowerCase().includes(q)?2:3;
+    visible.sort((a,b)=>rank(a)-rank(b));
+  }
+ }
+ put("n",visible.length+" / "+names[mode].length+T(" declarations"," 条声明"));
+ const box=$("hits"),frag=document.createDocumentFragment();
+ for(const k of visible){
+   const a=link(k,k,mode,eq),tag=document.createElement("small");
+   const d=db[mode][k];tag.textContent=d.file+" · "+d.line;a.append(tag);frag.append(a);
+ }
+ if(!visible.length)frag.append(T("No match. Try a name or change the module.","未找到匹配项。可更换模块或搜索声明名。"));
+ box.replaceChildren(frag);
+ const active=box.querySelector(".on");
+ if(active&&!q){let start=active;
+  for(let n=0;n<(innerWidth<731?1:4)&&start.previousElementSibling;n++)start=start.previousElementSibling;
+  box.scrollTop+=start.getBoundingClientRect().top-box.getBoundingClientRect().top;}
+ else if(q)box.scrollTop=0;
+}
+function chips(id,list){
+ const d=$(id);d.replaceChildren(...list.map(k=>link(k,k,mode,refs[mode].get(k).includes(pick)?pick:-1)));
+ if(!list.length){const el=document.createElement("small");el.textContent=T("No links in this edition","本版本中无关联项");d.append(el)}
+}
+function wrap(){
+ $("code").classList.toggle("wrap",wrapped);
+ put("wrap",wrapped?T("Unwrap","取消换行"):T("Wrap","自动换行"));
+ $("wrap").setAttribute("aria-pressed",String(wrapped));
+}
+function showEquations(d,ids){
+ put("eqtitle",T("Paper · 24 equations","论文 · 24 个公式"));
+ $("mobile").setAttribute("aria-label",$("eqtitle").textContent);
+ const opts=[["",$("eqtitle").textContent]];
+ $("equations").replaceChildren();
+ db.eqs.forEach((e,i)=>{
+   const a=link(e.title[+zh],e[mode][0],mode,i,i===pick),num=document.createElement("span");
+   num.textContent=String(i+1).padStart(2,"0");
+   a.prepend(num);
+   $("equations").append(a);opts.push([String(i),(i+1)+" · "+e.title[+zh]]);
+ });
+ choices("mobile",opts,pick===-1?"":String(pick));
+ $("desc").hidden=pick<0&&!db.titles[d.file]&&!ids.length;
+ $("contexts").replaceChildren();
+ if(ids.length>1){
+  for(const i of ids)$("contexts").append(link(T("Equation ","公式 ")+"("+(i+1)+")",key,mode,i,i===pick));
+ }
+ $("related").replaceChildren();
+ if(pick>=0){
+   const e=db.eqs[pick];
+   put("topic",T("Equation (","公式 (")+(pick+1)+") · "+e.title[+zh]+T(" · p. "," · 第 ")+e.page+T(""," 页")+" · "+e.role[+zh]);
+   put("about",e.note[+zh]);
+   $("related").append(...e[mode].filter(k=>k!==key).map(k=>link(k,k,mode,pick)));
+   if(mode==="reading"&&e.full.some(k=>!e.reading.includes(k))){
+     $("related").append(link(T("Full version ↗","完整版对应项 ↗"),e.full[0],"full",pick,false));
+   }
+ }else if(ids.length){
+   put("topic",T("This declaration occurs in several equations.","此声明对应多个公式。"));
+   put("about",T("Choose an equation to see its role in that step.","选择公式查看这一步的说明。"));
+ }else{
+   put("topic",chapter(d.file));put("about","");
+ }
+}
+function alternate(v){
+ const target=Object.hasOwn(db[v],key)?key:pick>=0?db.eqs[pick][v][0]:first[v];
+ return route(v,target,refs[v].get(target).includes(pick)?pick:-1);
+}
+function render(move=false){
+ const parts=location.hash.slice(1).split("/");
+ mode=dirs.includes(parts[0])?parts[0]:"full";
+ try{key=decodeURIComponent(parts[1]||first[mode])}catch{key=first[mode]}
+ if(!Object.hasOwn(db[mode],key))key=first[mode];
+ const ids=refs[mode].get(key),index=Number(parts[2])-1;
+ pick=ids.includes(index)?index:ids.length===1?ids[0]:-1;
+ const d=db[mode][key],alt=mode==="full"?"reading":"full";
+ document.documentElement.lang=zh?"zh-CN":"en";
+ document.title=key+T(" · Goldbach primes"," · 哥德巴赫素数");
+ put("credit",T("© 2026 Rui Zhao · Proof guide 1.0.0-rc.3 · Apache 2.0 licence","© 2026 赵瑞 · 证明导航 1.0.0-rc.3 · Apache 2.0 许可全文"));
+ put("strap",T("Rui Zhao  /  Lean 4.36  /  Proof guide","赵瑞  /  Lean 4.36  /  证明导航"));
+ put("title",T("Goldbach primes in arithmetic progressions","算术级数中哥德巴赫素数的分布"));
+ put("lang",T("中文","English"));
+ choices("edition",[["full",T("Full proof","完整证明")],["reading",T("Reading edition · 29 chapters","精简版 · 29 章")]],mode);
+ $("edition").setAttribute("aria-label",T("Edition","证明版本"));
+ $("links").setAttribute("aria-label",T("Key results","主要结论"));
+ $("links").replaceChildren(...routes.map(r=>link(r[+zh]+(mode==="reading"&&!Object.hasOwn(db.reading,r[2])?" ↗":""),r[2])));
+ put("explore",T("Browse declarations","检索声明"));
+ $("find").placeholder=T("Name, code or eq 17","名称、代码或公式 17");$("find").setAttribute("aria-label",$("find").placeholder);
+ const current=previous===mode?$("module").value:"";
+ if(previous!==mode||(current&&current!==d.file))$("find").value="";
+ choices("module",[["",T("All modules","全部模块")],...[...new Set(names[mode].map(k=>db[mode][k].file))].sort().map(f=>[f,chapter(f)])],current===d.file?current:"");
+ $("module").setAttribute("aria-label",T("Filter by module","按模块筛选"));
+ previous=mode;filters();
+ put("name",key);put("kind",d.kind);
+ const roles={single_main:["Theorem 1","定理 1"],single_exceptional:["Corollary 1","推论 1"],improved_distribution:["Two-interval theorem","双区间主定理"],base_distribution:["Special case · 3/7","特例 · 3/7"]};
+ put("reach",Object.hasOwn(roles,key)?roles[key][+zh]:d.live?T("Used by improved_distribution","用于 improved_distribution"):T("Outside the proof of improved_distribution","不在 improved_distribution 的证明项中"));
+ put("path",(mode==="full"?"Goldbach/":"Reading/")+d.file+".lean · "+T("line ","第 ")+d.line+T(""," 行"));
+ const parallel=Object.hasOwn(db[alt],key);
+ $("other").hidden=!parallel;
+ if(parallel){
+   $("other").href=alternate(alt);
+   put("other",alt==="reading"?T("View reading edition →","查看精简版 →"):T("View full proof →","查看完整版 →"));
+ }
+ showEquations(d,ids);
+ put("source","Lean 4 · "+T("source excerpt","源码片段"));
+ put("copy",T("Copy","复制"));wrap();
+ const pre=$("code");pre.replaceChildren(...d.code.split("\n").map((s,i)=>{
+   const el=document.createElement("span");el.dataset.ln=d.start+i;el.textContent=s;
+   if(d.start+i===d.line)el.className="definition";else if(d.start+i<d.line||s.trim().startsWith("--"))el.className="comment";
+   return el;
+ }));
+ pre.scrollTop=0;pre.scrollLeft=0;
+ const uses=reverse[mode].get(key);
+ put("needs",T("Depends on","引用的声明")+" · "+d.deps.length);chips("deps",d.deps);
+ put("consumers",T("Used by","被以下声明引用")+" · "+uses.length);chips("users",uses);
+ put("scope",T("Theorem 1 holds for every fixed 0 < ϑ < 1/2. Its exceptional set may be infinite. The binary Goldbach conjecture remains open.","定理 1 适用于任意固定 0 < ϑ < 1/2。例外集仍可能无穷，逐个偶数的哥德巴赫猜想仍未解决。"));
+ put("notice",T("Links follow Lean’s elaborated terms through generated helpers to the nearest named declarations. Paper links are reading aids. An arrow marks a link to the full edition from the reading edition. Code excerpts keep the original comments.","依赖按 Lean 证明项追踪，跳过自动生成的辅助项，列出最近的具名声明。公式索引用于辅助阅读。精简版中带箭头的链接指向完整版。"));
+ if(move&&innerWidth<731) $("content").scrollIntoView({block:"start"});else if(move) window.scrollTo(0,0);
+}
+$("edition").onchange=e=>{const v=e.target.value;location.hash=alternate(v)};
+$("mobile").onchange=e=>{if(e.target.value!=="") $("equations").children[Number(e.target.value)].click()};
+$("find").oninput=filters;$("module").onchange=filters;
+$("find").onkeydown=e=>{if(e.key==="Enter"&&visible.length)$("hits").querySelector("a").click()};
+$("lang").onclick=()=>{zh=!zh;render()};
+$("wrap").onclick=()=>{wrapped=!wrapped;wrap()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(db[mode][key].code);put("copy",T("Copied","已复制"))}catch{const sel=getSelection();sel.removeAllRanges();const r=document.createRange();r.selectNodeContents($("code"));sel.addRange(r);put("copy",T("Press Ctrl+C","请按 Ctrl+C"))}};
+window.addEventListener("hashchange",()=>render(true));
+render();
+</script>
+</body></html>

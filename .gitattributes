@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.lean -text
+*.pdf binary
+*.png binary
+*.zip binary
+*.sh text eol=lf
+lean/lean-toolchain -text
+third-party/*.txt -text

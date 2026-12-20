@@ -1,0 +1,29 @@
+Energy and fractional moments
+Selection inequalities
+Convolutions and prime layers
+Statement and quantifiers
+Poisson summation
+Oscillatory estimates
+Boxes and height ranges
+The conductor sieve
+Selection of samples
+Coordinates on the circle
+Character expansion
+Progressions
+Two main-term replacements
+Height truncation
+Operator and fourth moment bounds
+Decomposition on the circle
+Large frequency bands
+Remainder estimates
+Translated fractions
+Arithmetic coefficients
+Major arcs
+Both translation directions
+Two replacements
+Correlation spectrum
+Fourier tail
+Weighted row estimates
+Fejér approximation
+Recovery of prime sums
+Distribution theorem

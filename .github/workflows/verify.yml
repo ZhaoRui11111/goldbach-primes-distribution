@@ -1,0 +1,38 @@
+name: Check source snapshot, Lean proofs and equation links
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: "3"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Compare tracked files with the source inventory
+        run: |
+          python3 verification/snapshot.py --check --git
+          python3 verification/verify.py --inventory
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: lean
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "true"
+      - name: Rebuild proofs, audit declarations and check both sets of equation links
+        if: github.event_name == 'pull_request'
+        run: python3 verification/verify.py --graphs
+      - name: Rebuild and replay all targets with both Lean checkers
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 verification/verify.py --graphs --export "$RUNNER_TEMP/kernel" --paranoid
+      - name: Confirm that the source snapshot is unchanged
+        run: python3 verification/snapshot.py --check --git

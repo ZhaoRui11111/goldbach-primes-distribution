@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the paper for the result and include the version of the Lean formalisation used."
+type: software
+title: "Goldbach primes in arithmetic progressions — Lean formalisation"
+authors:
+  - family-names: Zhao
+    given-names: Rui
+    affiliation: Independent Researcher
+version: "1.0.0-rc.3"
+license: Apache-2.0
+keywords:
+  - "analytic number theory"
+  - "Goldbach primes"
+  - "Lean"
+preferred-citation:
+  type: unpublished
+  title: "A mean-square estimate for Goldbach primes in arithmetic progressions"
+  authors:
+    - family-names: Zhao
+      given-names: Rui
+      affiliation: Independent Researcher
+  year: 2026
+  license: CC-BY-4.0
+  notes: "Preprint, revision 5. Accompanying Lean formalisation 1.0.0-rc.3."
